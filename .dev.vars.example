@@ -4,7 +4,7 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 # Overrides the production URL in wrangler.jsonc. Every token is bound to it.
 MCP_RESOURCE_URL=http://localhost:8788/mcp
-# The reviewer sign-in (README, "Reviewer sign-in"). Set all three to try it locally;
+# The reviewer sign-in (OPERATIONS.md, "Reviewer sign-in"). Set all three to try it locally;
 # get the token with `pnpm review:token http://localhost:8788` and the client above.
 # REVIEW_USERNAME=
 # REVIEW_PASSWORD=

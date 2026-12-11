@@ -28,7 +28,7 @@ const ICON = {
   done: icon(22, '<circle cx="12" cy="12" r="10"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'),
 };
 
-// The KiteTasks logo, copied from aso_svg/assets/kitetasks_logo.svg (a test checks they match).
+// The official KiteTasks logo; test/fixtures/kitetasks_logo.svg holds a copy and a test checks they match.
 // The white crossbar is the gap between the shapes, as on the landing site's logo.png.
 const LOGO_PATHS =
   '<path d="M73.7256 64.0753L2.21917 122.197L172.662 206.602L172.646 206.404L73.7256 64.0753Z" fill="#2463EB"/>' +

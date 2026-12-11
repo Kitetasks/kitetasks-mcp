@@ -30,7 +30,7 @@
   },
   // Secrets, set with `wrangler secret put`: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
   // Only while a marketplace review is open: REVIEW_USERNAME, REVIEW_PASSWORD,
-  // REVIEW_GOOGLE_REFRESH_TOKEN (README, "Reviewer sign-in").
+  // REVIEW_GOOGLE_REFRESH_TOKEN (OPERATIONS.md, "Reviewer sign-in").
   // Never set FORCE_ACCESS_TOKEN_TTL in production.
   "observability": {
     "enabled": true,
