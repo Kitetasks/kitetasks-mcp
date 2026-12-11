@@ -1,5 +1,6 @@
 # Copy to .dev.vars (git-ignored) and fill in. From the Web application OAuth client
-# in the KiteTasks GCP project, redirect URI http://localhost:8788/callback.
+# in your Google Cloud project (README, "Run it locally"), redirect URIs
+# http://localhost:8788/callback and http://localhost:8788/disconnect/callback.
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 # Overrides the production URL in wrangler.jsonc. Every token is bound to it.

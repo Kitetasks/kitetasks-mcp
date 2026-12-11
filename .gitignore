@@ -7,3 +7,9 @@ node_modules
 .DS_Store
 *.pem
 .env*
+.cloudflare/
+.claude/settings.local.json
+credentials/
+.credentials/
+mcp_google_cloud_secrets.json
+*.log

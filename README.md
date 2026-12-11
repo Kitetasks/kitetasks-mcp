@@ -49,15 +49,21 @@ What the server stores and for how long: [kitetasks.com/privacy](https://kitetas
 
 ## Run it locally
 
-1. In a Google Cloud project with the Google Tasks API and the Google Calendar API
-   enabled, create an OAuth client of type *Web application* with the redirect URIs `http://localhost:8788/callback` and
+You need Node 24 or later and pnpm (`corepack enable` provides the version in
+`package.json`).
+
+1. `pnpm install`.
+2. In a Google Cloud project, enable the Google Tasks API and the Google Calendar API.
+   Set up the OAuth consent screen and, while it is in testing, add your Google account
+   as a test user. Then create an OAuth client of type *Web application* with the
+   redirect URIs `http://localhost:8788/callback` and
    `http://localhost:8788/disconnect/callback`.
-2. `cp .dev.vars.example .dev.vars` and fill in the client id and secret. Keep its
+3. `cp .dev.vars.example .dev.vars` and fill in the client id and secret. Keep its
    `MCP_RESOURCE_URL` line: it overrides the production URL in `wrangler.jsonc`.
-3. `pnpm dev`. The MCP endpoint is `http://localhost:8788/mcp`. Keep port 8788: every
+4. `pnpm dev`. The MCP endpoint is `http://localhost:8788/mcp`. Keep port 8788: every
    token is bound to `MCP_RESOURCE_URL`, and on another port the Worker stops
    publishing its resource metadata.
-4. `npx @modelcontextprotocol/inspector@latest`, enter that URL, choose Streamable HTTP,
+5. `npx @modelcontextprotocol/inspector@latest`, enter that URL, choose Streamable HTTP,
    and connect. The Inspector walks through sign-in.
 
 To test token refresh, uncomment `FORCE_ACCESS_TOKEN_TTL=60` in `.dev.vars` and restart.
@@ -66,9 +72,6 @@ To test token refresh, uncomment `FORCE_ACCESS_TOKEN_TTL=60` in `.dev.vars` and 
 
 - `pnpm test`: unit suites, in Node, with Google mocked.
 - `pnpm compile`: type check.
-- `pnpm waf:smoke`: by hand, after changing the rate limit. It sends a burst at the live
-  `/authorize`, expects 429s, checks that `/mcp` and the OAuth metadata still answer, and
-  waits for the block to lift. The IP it runs from is blocked for about 10 seconds.
 
 Some files port Swift code from the KiteTasks app, which lives in a private repo ("the app
 repo" in comments). The drift tests compare against it when `KITETASKS_APP_REPO` points

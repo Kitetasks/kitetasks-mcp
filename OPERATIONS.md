@@ -83,6 +83,10 @@ many people share a few IPs, and a per-IP limit would throttle them together. A 
 from those shared IPs too: if connecting ever fails with a 429, raise
 `requests_per_period`.
 
+After changing the rule, run `pnpm waf:smoke` by hand. It sends a burst at the live
+`/authorize`, expects 429s, checks that `/mcp` and the OAuth metadata still answer, and
+waits for the block to lift. The IP it runs from is blocked for about 10 seconds.
+
 ## Marketplace listings
 
 Listing the server in Grok Bot's marketplace (x.ai's submission form) accepts Cursor's
