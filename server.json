@@ -3,8 +3,8 @@
   "name": "com.kitetasks/google-tasks-calendar",
   "title": "KiteTasks for Google Tasks",
   "description": "Plan your day from your Google Calendar and Google Tasks, and capture and organize tasks.",
-  "version": "1.1.1",
-  "websiteUrl": "https://kitetasks.com",
+  "version": "1.1.2",
+  "websiteUrl": "https://kitetasks.com/mcp",
   "repository": {
     "url": "https://github.com/Kitetasks/kitetasks-mcp",
     "source": "github"

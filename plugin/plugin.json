@@ -8,7 +8,7 @@
     "email": "main@kitetasks.com",
     "url": "https://kitetasks.com"
   },
-  "homepage": "https://kitetasks.com",
+  "homepage": "https://kitetasks.com/mcp",
   "keywords": ["google tasks", "tasks", "to-do", "planning", "day planner", "calendar", "productivity"],
   "extensions": {
     "com.openai": {

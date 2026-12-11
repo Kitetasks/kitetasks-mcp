@@ -17,6 +17,9 @@ that supports remote servers with OAuth: Claude, ChatGPT, Cursor, VS Code and ot
 app opens a Google sign-in; allow Google Tasks, and Google Calendar if you want day plans
 that fit around your meetings.
 
+Step-by-step setup for Claude, ChatGPT, Claude Code and Codex is on
+[kitetasks.com/mcp](https://kitetasks.com/mcp).
+
 It is listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as
 `com.kitetasks/google-tasks-calendar`.
 
