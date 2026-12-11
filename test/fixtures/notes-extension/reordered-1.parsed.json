@@ -1,0 +1,11 @@
+{
+  "prose": "Ship it",
+  "attachments": [
+    {"filename": "Spec.pdf", "driveURL": "https://drive.google.com/file/d/s9/view", "fileId": "s9", "source": "encoded"}
+  ],
+  "labels": ["a", "b"],
+  "priority": "urgent",
+  "time": {"hour": 7, "minute": 0},
+  "alarm": false,
+  "unknownLines": []
+}

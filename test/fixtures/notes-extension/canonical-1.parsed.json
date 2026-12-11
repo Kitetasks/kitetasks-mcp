@@ -1,0 +1,10 @@
+{
+  "prose": "my notes here\nmulti-line",
+  "attachments": [
+    {"filename": "Q3 Roadmap.pdf", "driveURL": "https://drive.google.com/file/d/abc/view", "fileId": "abc", "source": "encoded"},
+    {"filename": "Logo.png", "driveURL": "https://drive.google.com/file/d/def/view", "fileId": "def", "source": "encoded"}
+  ],
+  "labels": ["urgent", "marketing"],
+  "priority": "high",
+  "unknownLines": []
+}

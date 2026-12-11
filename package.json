@@ -1,0 +1,42 @@
+{
+  "name": "@kitetasks/mcp",
+  "description": "KiteTasks remote MCP server: the Google Tasks tools over streamable HTTP on Cloudflare Workers.",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kitetasks/kitetasks-mcp"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "compile": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "types": "wrangler types",
+    "waf:apply": "cf rulesets account-rulesets phases update http_ratelimit --zone kitetasks.com --rules @waf/ratelimit.json",
+    "waf:smoke": "waf/smoke.sh",
+    "plugin:pack": "plugin/pack.sh",
+    "review:token": "node scripts/review-token.mjs"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.2.1",
+    "@modelcontextprotocol/server": "2.0.0",
+    "agents": "0.26.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261004.1",
+    "@modelcontextprotocol/client": "2.0.0",
+    "@types/node": "^24.19.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.2",
+    "vitest": "^5.0.1",
+    "wrangler": "^4.147.0"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24"
+  }
+}

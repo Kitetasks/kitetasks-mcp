@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.kitetasks/google-tasks-calendar",
+  "title": "KiteTasks for Google Tasks",
+  "description": "Plan your day from your Google Calendar and Google Tasks, and capture and organize tasks.",
+  "version": "1.1.1",
+  "websiteUrl": "https://kitetasks.com",
+  "repository": {
+    "url": "https://github.com/Kitetasks/kitetasks-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://kitetasks.com/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.kitetasks.com/mcp"
+    }
+  ]
+}

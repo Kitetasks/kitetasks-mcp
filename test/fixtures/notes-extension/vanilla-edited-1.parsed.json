@@ -1,0 +1,9 @@
+{
+  "prose": "my notes\nappended by vanilla user",
+  "attachments": [
+    {"filename": "f.pdf", "driveURL": "https://drive.google.com/file/d/x/view", "fileId": "x", "source": "encoded"}
+  ],
+  "labels": [],
+  "priority": null,
+  "unknownLines": []
+}

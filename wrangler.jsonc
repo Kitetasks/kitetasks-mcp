@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kitetasks-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  // global_fetch_strictly_public is required for Client ID Metadata Documents.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // One public address. Tokens are bound to MCP_RESOURCE_URL, so a second hostname
+  // (workers.dev or a preview URL) would only serve sign-ins that cannot work.
+  "routes": [{ "pattern": "mcp.kitetasks.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      // kitetasks-mcp-oauth. `wrangler dev` uses a local simulation, not this namespace.
+      "id": "07d8540dda464fe691cc7cedb186671f"
+    }
+  ],
+  "vars": {
+    // The URL MCP clients connect to. Every token is bound to it.
+    // In dev, .dev.vars overrides it with http://localhost:8788/mcp.
+    "MCP_RESOURCE_URL": "https://mcp.kitetasks.com/mcp",
+    // OpenAI's Plugin Directory domain check, served at /.well-known/openai-apps-challenge.
+    // Public by design: OpenAI fetches it from that URL.
+    "OPENAI_APPS_CHALLENGE": "Yf_oDVanf31KSqfZccpYuTCNkjZ3xxa5tOx-oadbT18",
+    // Muse's connector directory server check, served at /.well-known/muse-challenge/<token>
+    // as "muse-challenge=<token>". Public by design: Muse fetches it from that URL.
+    "MUSE_CHALLENGE": "ce7892fa16e68e13d4bfc77b32c6ba2e3efe10cb34c3c42007a9c091e7d7c07e"
+  },
+  // Secrets, set with `wrangler secret put`: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
+  // Only while a marketplace review is open: REVIEW_USERNAME, REVIEW_PASSWORD,
+  // REVIEW_GOOGLE_REFRESH_TOKEN (README, "Reviewer sign-in").
+  // Never set FORCE_ACCESS_TOKEN_TTL in production.
+  "observability": {
+    "enabled": true,
+    // /callback URLs carry Google's one-time code in the query string.
+    "redact_query_string": true
+  },
+  "dev": {
+    "port": 8788
+  }
+}

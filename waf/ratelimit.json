@@ -1,0 +1,14 @@
+[
+  {
+    "description": "Rate-limit the unauthenticated endpoints that write to KV (MCP) or spend the import budget (landing)",
+    "expression": "(http.host eq \"mcp.kitetasks.com\" and http.request.uri.path in {\"/register\" \"/authorize\"}) or (http.host eq \"kitetasks.com\" and http.request.uri.path eq \"/api/import-budget\")",
+    "action": "block",
+    "ratelimit": {
+      "characteristics": ["ip.src", "cf.colo.id"],
+      "period": 10,
+      "requests_per_period": 5,
+      "mitigation_timeout": 10
+    },
+    "enabled": true
+  }
+]

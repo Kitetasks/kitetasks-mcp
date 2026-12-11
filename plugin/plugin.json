@@ -1,0 +1,100 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "kitetasks",
+  "version": "1.1.0",
+  "description": "Plan your day from your calendar and tasks, and capture and organize tasks with KiteTasks.",
+  "author": {
+    "name": "Fruzsina",
+    "email": "main@kitetasks.com",
+    "url": "https://kitetasks.com"
+  },
+  "homepage": "https://kitetasks.com",
+  "keywords": ["google tasks", "tasks", "to-do", "planning", "day planner", "calendar", "productivity"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "KiteTasks",
+        "shortDescription": "Plan your day around meetings",
+        "longDescription": "KiteTasks plans your day. Ask what to work on, today or on another day, and it reads your open tasks from every list and that day's events from the calendars you have ticked in Google Calendar, in your time zone. ChatGPT then sees your meetings, each labelled with the calendar it comes from, the open time between them, the tasks that have a reminder time, and the overdue and due tasks in a suggested order, and fits the tasks into the gaps. Nothing changes unless you ask. When you agree on a plan, it can save each slot as the task's reminder time.\n\nKiteTasks is a task manager for Mac, iPhone and Chrome that adds reminder times, priorities, labels and attachments to your tasks. Your tasks stay in your Google account, so they also show up in Google Tasks.\n\nYou can also turn notes or a project plan into tasks (up to 40 at once, with subtasks), set due dates, reminder times and priorities, and find, edit, complete, move and organize tasks and lists. Attachments and labels stay intact when ChatGPT edits a task.\n\nYou sign in with your Google account. Calendar access is read-only and optional: without it, plans use your tasks alone. Tasks and events are read or changed only when you ask, and KiteTasks doesn't keep a copy of them. Deleting a task deletes it for good. One Google account per connection. KiteTasks is not affiliated with Google.",
+        "developerName": "Fruzsina",
+        "category": "Productivity",
+        "capabilities": [
+          "Plan your day from your tasks and calendar",
+          "Read calendar events (read-only)",
+          "Read tasks and lists",
+          "Create and edit tasks",
+          "Complete, move and delete tasks",
+          "Create and rename lists"
+        ],
+        "websiteURL": "https://kitetasks.com",
+        "supportURL": "https://kitetasks.com/support",
+        "privacyPolicyURL": "https://kitetasks.com/privacy",
+        "termsOfServiceURL": "https://kitetasks.com/terms",
+        "defaultPrompt": [
+          "Plan my day around my meetings.",
+          "Turn these meeting notes into tasks with due dates.",
+          "Remind me to call the dentist tomorrow at 10:00, high priority."
+        ],
+        "brandColor": "#1861D8",
+        "brandColorDark": "#4F95F8",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Plan today from the calendar and the open tasks, without changing anything.",
+              "prompt": "Plan my day: what's on my calendar today, and which tasks should I fit in?",
+              "tools_triggered": "plan_day",
+              "expected_behavior": "Reads today's events from the calendars ticked in Google Calendar and the open tasks from every list. Lists the events in time order, each with the calendar it comes from, then the free gaps, and suggests which overdue and due tasks fit which gap, saying what length it assumed for each. No task is created, changed or completed."
+            },
+            {
+              "description": "Plan tomorrow inside given working hours and save a time slot for the most overdue task.",
+              "prompt": "Plan tomorrow between 9:00 and 17:00 and block time for my most overdue task.",
+              "tools_triggered": "plan_day, update_task",
+              "expected_behavior": "Plans tomorrow with a 09:00 to 17:00 window, picks the most overdue task (\"Renew passport\" in the Personal list), and moves it to tomorrow with a reminder time inside a free gap. Says the new date and time. No other task changes."
+            },
+            {
+              "description": "Turn a short project plan into several tasks with a due date and subtasks, in one call.",
+              "prompt": "Add to my Work list: draft the Q3 report due Friday, book the offsite, and send invoices with steps for client A and client B.",
+              "tools_triggered": "list_task_lists, create_tasks",
+              "expected_behavior": "Finds the Work list and creates three tasks in the order given: \"Draft the Q3 report\" due this Friday, \"Book the offsite\", and \"Send invoices\" with two subtasks for client A and client B. Reports the tasks it created."
+            },
+            {
+              "description": "Create a task with a due date, a reminder time and a priority.",
+              "prompt": "Remind me to call the dentist tomorrow at 10:00, high priority.",
+              "tools_triggered": "create_task",
+              "expected_behavior": "Creates \"Call the dentist\" in the default list, due tomorrow, with a 10:00 reminder time and high priority, and confirms it."
+            },
+            {
+              "description": "Create a list and move an existing task into it.",
+              "prompt": "Make a list called Trip to Lisbon and move \"Book flights\" into it.",
+              "tools_triggered": "create_task_list, search_tasks, move_task",
+              "expected_behavior": "Creates the list \"Trip to Lisbon\", finds \"Book flights\" in the Personal list, and moves it into the new list with its notes. Reports where the task is now."
+            }
+          ],
+          "negative": [
+            {
+              "description": "KiteTasks reads calendars but never creates or changes events: it should not be called to add the meeting, nor create a task in its place, and ChatGPT should say it can't add calendar events.",
+              "prompt": "Add a meeting with Ana to my Google Calendar on Friday at 15:00."
+            },
+            {
+              "description": "The plugin cannot send email: it should not be called to send the list, and ChatGPT should say it can't email anyone.",
+              "prompt": "Email my task list to my manager."
+            },
+            {
+              "description": "The plugin only reaches the Google account signed in to it: it should not try to read another person's tasks, and ChatGPT should explain it can't.",
+              "prompt": "Show me the tasks in john@example.com's account."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "KiteTasks doesn't sell anything or take payments in ChatGPT."
+      },
+      "publication": {
+        "release_notes": "Plan your day: KiteTasks now reads the day's events from your Google Calendar (read-only) next to your tasks, shows the gaps between your meetings, and suggests which tasks fit where. Reconnect KiteTasks and allow calendar access to include your events."
+      }
+    }
+  }
+}

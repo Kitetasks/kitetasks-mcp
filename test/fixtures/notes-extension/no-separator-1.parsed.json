@@ -1,0 +1,11 @@
+{
+  "prose": "See the brief\nAttachment: Brief.pdf · https://drive.google.com/file/d/q1/view\nLabels: not, parsed\n",
+  "attachments": [
+    {"filename": "Brief.pdf", "driveURL": "https://drive.google.com/file/d/q1/view", "fileId": "q1", "source": "encoded"}
+  ],
+  "labels": [],
+  "priority": null,
+  "time": null,
+  "alarm": null,
+  "unknownLines": []
+}

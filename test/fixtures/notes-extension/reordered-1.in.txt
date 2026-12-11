@@ -1,0 +1,8 @@
+Ship it
+
+==== kitetasks ====
+priority: URGENT
+LABELS: a, b
+alarm: OFF
+time: 7:00
+Attachment: Spec.pdf · https://drive.google.com/file/d/s9/view

@@ -1,0 +1,8 @@
+Ship it
+
+────── KiteTasks ──────
+Attachment: Spec.pdf · https://drive.google.com/file/d/s9/view
+Time: 07:00
+Alarm: off
+Labels: a, b
+Priority: Urgent

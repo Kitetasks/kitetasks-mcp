@@ -1,0 +1,9 @@
+{
+  "prose": "Plan the trip",
+  "attachments": [],
+  "labels": [],
+  "priority": "low",
+  "time": null,
+  "alarm": null,
+  "unknownLines": ["Priority: Critical", "Estimate: 3h", "Time: 25:00"]
+}

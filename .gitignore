@@ -1,0 +1,9 @@
+.dev.vars
+.wrangler
+worker-configuration.d.ts
+.vitest
+dist
+node_modules
+.DS_Store
+*.pem
+.env*

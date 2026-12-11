@@ -1,0 +1,7 @@
+Plan the trip
+
+────── KiteTasks ──────
+Priority: Critical
+Estimate: 3h
+Time: 25:00
+Priority: Low
