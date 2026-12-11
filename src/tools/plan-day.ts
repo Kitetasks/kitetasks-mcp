@@ -56,7 +56,7 @@ export async function planDay(args: Args, ctx: ToolContext): Promise<string> {
   // The task lists come before the events: the calendars get what the task reads leave of the
   // budget, so a calendar read never takes a subrequest a task read needs. A list with more
   // than one page of open tasks costs more than this counts; past 100 lists the tasks alone
-  // are over the budget, as for list_tasks (KT-277).
+  // are over the budget, as for list_tasks.
   const lists = await ctx.client.listTaskLists();
   const left = SUBREQUEST_LIMIT - 1 - lists.length;
   const [tasks, calendars] = await Promise.all([

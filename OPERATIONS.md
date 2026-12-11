@@ -99,12 +99,23 @@ is listed, those terms bind every change here:
   indirectly. Don't put it behind a KiteTasks purchase or subscription while it is
   listed; remove the listing first.
 - **Changing the tools.** After adding, renaming or removing a tool, or changing what one
-  accepts, ask Cursor to re-index the listing (there's no new submission). This is due
-  after the deploy that adds `plan_day`. Keep changes
-  backward compatible: don't rename or remove a tool without warning. Update the testing
+  accepts, ask Cursor to re-index the listing (there's no new submission); `plan_day`,
+  deployed 2026-11-27, needed one. Keep changes backward compatible: don't rename or remove a tool without warning. Update the testing
   page's prompts too.
 - **Security incidents.** Report any vulnerability, breach or incident to Cursor
   promptly, at legal@cursor.com.
+
+### ChatGPT plugin and directory checks
+
+`plugin/` is the package for OpenAI's Plugin Directory: `plugin.json` (the listing, the
+review test cases and release notes), `mcp.json` (the server, signed in through CIMD), two
+skills and the icons. `pnpm plugin:pack` builds the ZIP to upload into `dist/`;
+`test/plugin-package.test.ts` checks the submission rules, so run `pnpm test` first.
+
+Two directories verify the domain by fetching a token they issued. Both tokens are public,
+so they live in `wrangler.jsonc` vars: `OPENAI_APPS_CHALLENGE`, served at
+`/.well-known/openai-apps-challenge`, and `MUSE_CHALLENGE`, served at
+`/.well-known/muse-challenge/<token>`. Without a value the path answers 404.
 
 ### MCP Registry
 
