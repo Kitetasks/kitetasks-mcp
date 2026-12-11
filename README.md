@@ -1,6 +1,7 @@
 # KiteTasks MCP server
 
 ![CI](https://github.com/Kitetasks/kitetasks-mcp/actions/workflows/ci.yml/badge.svg)
+[![mcptry](https://mcptry.com/badge/com.kitetasks/google-tasks-calendar)](https://mcptry.com/servers/com.kitetasks/google-tasks-calendar)
 
 The remote [MCP](https://modelcontextprotocol.io) server behind
 [KiteTasks](https://kitetasks.com): it lets AI apps plan your day from Google Calendar
