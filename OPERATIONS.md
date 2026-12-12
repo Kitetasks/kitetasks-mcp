@@ -117,6 +117,19 @@ so they live in `wrangler.jsonc` vars: `OPENAI_APPS_CHALLENGE`, served at
 `/.well-known/openai-apps-challenge`, and `MUSE_CHALLENGE`, served at
 `/.well-known/muse-challenge/<token>`. Without a value the path answers 404.
 
+### Grok Build plugin
+
+The same `plugin/` folder is a Grok Build plugin: `.grok-plugin/plugin.json` (the
+manifest) and `.mcp.json` (the server over plain HTTP; Grok Build signs in through dynamic
+client registration at `/register`). It's listed in
+[xai-org/plugin-marketplace](https://github.com/xai-org/plugin-marketplace) as an entry in
+`.grok-plugin/marketplace.json` that pins a commit of this repo with `path: "plugin"`.
+xAI's daily job moves the pin to this repo's HEAD only when the manifest's `version`
+changes, so a skill change reaches Grok Build users after you bump `version` in both
+manifests (the package test keeps them equal). The catalog's keywords and domains decide
+when Grok suggests the plugin; they must stay brand-scoped (`kitetasks …`), never generic
+words like "tasks".
+
 ### MCP Registry
 
 The server is listed in the official MCP Registry as

@@ -170,3 +170,25 @@ describe('skills', () => {
     }
   });
 });
+
+// Grok Build reads the same folder through .grok-plugin/plugin.json and .mcp.json, from the
+// xai-org/plugin-marketplace catalog entry (a pinned commit of this repo, path "plugin").
+// xAI's daily job moves the pin only when this version changes, so bump it with plugin.json.
+describe('Grok Build plugin', () => {
+  const grok = json('.grok-plugin/plugin.json');
+  const mcp = json('.mcp.json');
+
+  it('matches plugin.json on name and version', () => {
+    expect(grok.name).toBe(manifest.name);
+    expect(grok.version).toBe(manifest.version);
+  });
+
+  it('connects the same hosted server as mcp.json', () => {
+    expect(Object.keys(mcp.mcpServers)).toEqual(['kitetasks']);
+    expect(mcp.mcpServers.kitetasks).toEqual({ type: 'http', url: json('mcp.json').mcpServers.kitetasks.url });
+  });
+
+  it('keeps keywords brand-scoped, as the catalog requires', () => {
+    for (const keyword of grok.keywords) expect(keyword).toMatch(/^kitetasks\b/);
+  });
+});
