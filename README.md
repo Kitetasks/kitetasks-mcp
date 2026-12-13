@@ -82,7 +82,7 @@ Some files port Swift code from the KiteTasks app, which lives in a private repo
 repo" in comments). The drift tests compare against it when `KITETASKS_APP_REPO` points
 at a checkout (default `~/Projects/KiteTasks`) and skip otherwise. The notes-block
 fixtures in `test/fixtures/notes-extension/` are a copy of the app repo's. `fixtures-drift` fails when the two differ; copy the app repo's folder over
-this one to fix it. `catalog-drift` does the same for tool descriptions.
+this one to fix it. `catalog-drift` does the same for tool names and parameters.
 
 ## Operating
 

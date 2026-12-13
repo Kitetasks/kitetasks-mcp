@@ -11,17 +11,15 @@ const present = existsSync(source);
 describe.skipIf(!present)(
   present ? 'catalog drift' : `catalog drift (skipped: no app repo at ${appRepo})`,
   () => {
-    // Join Swift's `"a " + "b"` string concatenations, then unescape its quotes.
-    const swift = present ? readFileSync(source, 'utf8').replace(/"\s*\+\s*"/g, '').replaceAll('\\"', '"') : '';
+    const swift = present ? readFileSync(source, 'utf8') : '';
 
-    // A hosted-only tool has no Swift text to match.
+    // Names and properties only: the descriptions differ on purpose (see catalog.ts).
     const ported = TOOLS.filter((tool) => !HOSTED_ONLY.has(tool.name));
 
     it.each(ported.map((tool) => [tool.name, tool] as const))('%s matches MCPToolCatalog.swift', (_name, tool) => {
       expect(swift.includes(`= "${tool.name}"`), `name ${tool.name}`).toBe(true);
-      expect(swift.includes(`"${tool.description}"`), `description of ${tool.name}`).toBe(true);
-      for (const [key, property] of Object.entries(tool.inputSchema.properties)) {
-        expect(swift.includes(`"${property.description}"`), `description of ${tool.name}.${key}`).toBe(true);
+      for (const key of Object.keys(tool.inputSchema.properties)) {
+        expect(swift.includes(`"${key}"`), `${tool.name}.${key}`).toBe(true);
       }
     });
   },

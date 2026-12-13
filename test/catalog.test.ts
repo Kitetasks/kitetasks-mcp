@@ -71,6 +71,24 @@ describe('the tool catalog', () => {
     expect(new Set(titles).size).toBe(TOOLS.length);
   });
 
+  // Anthropic's directory has us confirm that no description tells the model how to behave or
+  // which tool to call.
+  it('describes the tools without instructing the model', () => {
+    const texts = TOOLS.flatMap((t) => [
+      t.description,
+      ...Object.values(t.inputSchema.properties).flatMap((p) => [
+        p.description,
+        ...Object.values(p.items?.properties ?? {}).map((item) => item.description),
+      ]),
+    ]);
+    for (const text of texts) {
+      expect(text).not.toMatch(
+        /\b(you must|always|never|do not|don't|confirm|tell the|ask the|suggest|instead|prefer|make sure|retry|check `)\b/i,
+      );
+      expect(text).not.toMatch(/(^|[.:;] )(Use|Call|Say|Ask|Tell|Change nothing|Check)\b/);
+    }
+  });
+
   it('annotates each tool', () => {
     const hints = (name: string) => {
       const a = tool(name).annotations;
