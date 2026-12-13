@@ -53,12 +53,16 @@ export async function callTool(name: string, args: Args | undefined, ctx: ToolCo
   }
 }
 
+// The title goes out twice: MCP clients read `title`, and Anthropic's directory form reads
+// `annotations.title`.
+const LISTED_TOOLS = TOOLS.map((tool) => ({ ...tool, annotations: { title: tool.title, ...tool.annotations } }));
+
 export function createServer(): Server {
   // The low-level Server, not McpServer: it publishes each inputSchema exactly as the
   // catalog wrote it, with its ["string", "null"] types, and leaves validation to us.
   const server = new Server({ name: 'kitetasks', version: '0.1.0' }, { capabilities: { tools: { listChanged: false } } });
 
-  server.setRequestHandler('tools/list', async () => ({ tools: TOOLS }));
+  server.setRequestHandler('tools/list', async () => ({ tools: LISTED_TOOLS }));
 
   server.setRequestHandler('tools/call', async (request): Promise<CallToolResult> => {
     // This request's grant. Read here, per call, so a refreshed Google token is always the one used.

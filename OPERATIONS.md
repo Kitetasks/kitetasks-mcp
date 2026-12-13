@@ -136,8 +136,8 @@ Anthropic's directory takes two submissions at
 [claude.ai/directory/manage](https://claude.ai/directory/manage): the server as an *MCP
 connector*, then `plugin/` as a *Plugin bundle* (plugin path `plugin`). The connector goes
 first: a plugin may only use a server that isn't its own if the directory lists it, and the
-two can be paired when one organization submits both. The connector form rejects a tool with no
-`title`, so every tool in `src/tools/catalog.ts` has one.
+two can be paired when one organization submits both. The connector form reads each tool's
+`annotations.title`, which `src/mcp.ts` fills from the `title` in `src/tools/catalog.ts`.
 
 The bundle's manifest is `plugin/.claude-plugin/plugin.json`, with the same name and version as
 the other two (the package test checks it), and `plugin/README.md` is the listing's
