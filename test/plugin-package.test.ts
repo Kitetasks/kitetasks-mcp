@@ -192,3 +192,22 @@ describe('Grok Build plugin', () => {
     for (const keyword of grok.keywords) expect(keyword).toMatch(/^kitetasks\b/);
   });
 });
+
+// Claude reads .claude-plugin/plugin.json and the same .mcp.json, from Anthropic's directory
+// (claude.ai/directory/manage). The README is the listing's description there.
+describe('Claude plugin', () => {
+  const claude = json('.claude-plugin/plugin.json');
+
+  it('matches plugin.json on name and version', () => {
+    expect(claude.name).toBe(manifest.name);
+    expect(claude.version).toBe(manifest.version);
+  });
+
+  it('has what the directory lists: an icon in the package, a licence and https links', () => {
+    expect(existsSync(join(ROOT, claude.icon))).toBe(true);
+    expect(claude.license).toBe('MIT');
+    for (const key of ['homepage', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl']) {
+      expect(claude[key], key).toMatch(/^https:\/\/kitetasks\.com\//);
+    }
+  });
+});

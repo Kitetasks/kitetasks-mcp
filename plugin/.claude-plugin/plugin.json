@@ -1,0 +1,20 @@
+{
+  "name": "kitetasks",
+  "displayName": "KiteTasks for Google Tasks",
+  "version": "1.1.0",
+  "description": "Plan your day around your meetings, and capture, find and organize tasks in Google Tasks. Reads Google Calendar, never changes it. Free; sign in with Google.",
+  "author": {
+    "name": "KiteTasks",
+    "email": "main@kitetasks.com",
+    "url": "https://kitetasks.com"
+  },
+  "homepage": "https://kitetasks.com/mcp",
+  "repository": "https://github.com/Kitetasks/kitetasks-mcp",
+  "license": "MIT",
+  "keywords": ["google tasks", "google calendar", "tasks", "to-do", "day planner", "productivity"],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://kitetasks.com/mcp",
+  "supportUrl": "https://kitetasks.com/support",
+  "privacyPolicyUrl": "https://kitetasks.com/privacy",
+  "termsOfServiceUrl": "https://kitetasks.com/terms"
+}

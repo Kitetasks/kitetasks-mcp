@@ -130,6 +130,20 @@ manifests (the package test keeps them equal). The catalog's keywords and domain
 when Grok suggests the plugin; they must stay brand-scoped (`kitetasks …`), never generic
 words like "tasks".
 
+### Claude directory
+
+Anthropic's directory takes two submissions at
+[claude.ai/directory/manage](https://claude.ai/directory/manage): the server as an *MCP
+connector*, then `plugin/` as a *Plugin bundle* (plugin path `plugin`). The connector goes
+first: a plugin may only use a server that isn't its own if the directory lists it, and the
+two can be paired when one organization submits both. The connector form rejects a tool with no
+`title`, so every tool in `src/tools/catalog.ts` has one.
+
+The bundle's manifest is `plugin/.claude-plugin/plugin.json`, with the same name and version as
+the other two (the package test checks it), and `plugin/README.md` is the listing's
+description, so write it for users. Check it with `claude plugin validate plugin --strict`.
+The directory follows this repo's default branch and scans each new commit.
+
 ### MCP Registry
 
 The server is listed in the official MCP Registry as

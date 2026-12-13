@@ -20,12 +20,14 @@ export type ToolProperty = {
 
 export type ToolDef = {
   name: string;
+  /** The name a person sees in the client. Anthropic's directory requires one on every tool. */
+  title: string;
   description: string;
   inputSchema: { type: 'object'; properties: Record<string, ToolProperty>; required?: string[] };
   annotations: { readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean };
 };
 
-// Annotations are new here; the Swift catalog has none. OpenAI's review counts overwriting as
+// Titles and annotations are new here; the Swift catalog has none. OpenAI's review counts overwriting as
 // destructive even when it can be undone, so only the additive writes (creates) say false.
 // openWorldHint is false throughout: every tool stays inside the signed-in account's tasks and calendars.
 const READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -99,6 +101,7 @@ export const BATCH_TASK_PROPERTIES: Record<string, ToolProperty> = {
 export const TOOLS: ToolDef[] = [
   {
     name: 'list_accounts',
+    title: 'List Google accounts',
     description:
       'List the Google accounts currently signed in to KiteTasks, and which one is active by default. Use this first when the user has (or might have) more than one account, or when an `account` argument to another tool needs a valid email.',
     inputSchema: { type: 'object', properties: {} },
@@ -106,6 +109,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'list_task_lists',
+    title: 'List task lists',
     description:
       'List the Google Tasks lists (e.g. "My Tasks", "Work") for an account, with each list\'s id and title. Use this to discover valid `list_id` values before calling list_tasks, create_task, or the other list-scoped tools.',
     inputSchema: { type: 'object', properties: { account } },
@@ -113,6 +117,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'list_tasks',
+    title: 'List tasks',
     description:
       "List open (and optionally completed) tasks, either from a single task list or, if list_id is omitted, from ALL of the account's task lists. Returns each task's id, title, notes, due date, status, and list. Use this to browse or get an overview; use search_tasks instead when the user gives you search words.",
     inputSchema: {
@@ -132,6 +137,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'search_tasks',
+    title: 'Search tasks',
     description:
       "Search for tasks by matching text against title and notes across the account's task lists. Use this when the user describes a task (e.g. by a keyword or phrase) rather than asking to browse a whole list.",
     inputSchema: {
@@ -150,6 +156,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'plan_day',
+    title: 'Plan the day',
     description:
       "Plan the person's day. Reads their open tasks from every list and the events on every calendar they have ticked in Google Calendar, in their time zone, and returns: fixed events, each labelled with its calendar; all-day events; free gaps in the working window; tasks pinned at their reminder times; a ranked queue of overdue and due tasks; and totals. Use this when the person asks to plan their day, what to work on, or what fits in their day; for a plain list of tasks, use list_tasks. When listing events, say which calendar each is from. Events with `mine: false` are other people's time and do not block the person's. Suggest which queued tasks fit which free gaps, but tasks have no stored length: ask, or say what length you assumed. Change nothing unless the person asks. To save a slot, call update_task with the task's `time` (and `due` if it moves to the plan date): KiteTasks then reminds the person at that time. If `calendar.status` is `not_connected`, tell the person to reconnect KiteTasks and allow calendar access. If `calendar.skipped` names calendars, say their events are missing from the plan (for `too_many_events`, only that calendar's later events). If `timeZoneSource` is `utc`, say so and offer to plan in their time zone.",
     inputSchema: {
@@ -170,6 +177,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'create_task',
+    title: 'Create a task',
     description:
       'Create a new task. Use this when the user asks to add, capture, or remember something as a task. Pass `due` plus `time` to give the task a reminder — a due date alone does not schedule one.',
     inputSchema: {
@@ -194,6 +202,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'create_tasks',
+    title: 'Create several tasks',
     description:
       `Create several tasks in one call (up to ${MAX_BATCH_TASKS}), all in the same task list. Use this instead of repeated create_task calls when adding more than a few tasks, e.g. an import or a project broken into steps. The tasks are created in the order given and appear in that order at the top of the list. To create a task together with its subtasks, give the parent a \`ref\` and set \`parent_ref\` on each subtask, listing the parent first. The call is not all-or-nothing: \`results\` holds, for each item in the order given, either the created task or the error, and \`created\` and \`failed\` count them. Check \`failed\` and retry only the items that failed — retrying the whole call would duplicate the tasks that were created.`,
     inputSchema: {
@@ -217,6 +226,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'update_task',
+    title: 'Update a task',
     description:
       "Update fields on an existing task — title, notes, due date, and/or status. Only the fields you pass are changed; omitted fields are left as-is. Use complete_task instead of update_task's status field when you only want to mark a task done.",
     inputSchema: {
@@ -247,6 +257,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'complete_task',
+    title: 'Complete a task',
     description:
       'Mark a task as completed. Completing a top-level task also completes any of its subtasks that are still open, matching what happens in the app. Use this when the user says they finished, did, or want to check off a task.',
     inputSchema: {
@@ -258,6 +269,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'delete_task',
+    title: 'Delete a task',
     description:
       'Permanently deletes a task AND all of its subtasks. This cannot be undone — confirm with the user before calling this unless they were explicit about deleting, and if the task has subtasks, say so in that confirmation.',
     inputSchema: {
@@ -269,6 +281,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'move_task',
+    title: 'Move a task',
     description:
       'Move or reorder a task: change its parent (make it a subtask or top-level task), its position among siblings, or which task list it belongs to. Use update_task instead if you only need to change title/notes/due/status. Moving a task to a different list moves its subtasks along with it.',
     inputSchema: {
@@ -295,6 +308,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'create_task_list',
+    title: 'Create a task list',
     description:
       "Create a new, empty Google Tasks list (e.g. for a new project or context). Use this before create_task when the user wants tasks organized under a list that doesn't exist yet.",
     inputSchema: {
@@ -306,6 +320,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'rename_task_list',
+    title: 'Rename a task list',
     description: 'Rename an existing task list.',
     inputSchema: {
       type: 'object',

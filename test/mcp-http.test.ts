@@ -49,8 +49,9 @@ describe('the MCP endpoint, as a client that still sends initialize', () => {
 
   it('lists the 13 tools with their schemas unchanged', async () => {
     const { message } = await rpc('tools/list', {}, PROPS, LEGACY);
-    const tools = message.result.tools as { name: string; inputSchema: any; annotations: any }[];
+    const tools = message.result.tools as { name: string; title?: string; inputSchema: any; annotations: any }[];
     expect(tools).toHaveLength(13);
+    expect(tools.every((t) => t.title)).toBe(true);
     expect(tools.find((t) => t.name === 'plan_day')?.annotations.readOnlyHint).toBe(true);
     expect(tools.some((t) => t.name === 'debug_token_expiry')).toBe(false);
     const update = tools.find((t) => t.name === 'update_task');

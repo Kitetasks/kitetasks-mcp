@@ -65,6 +65,12 @@ describe('the tool catalog', () => {
     expect(tool('update_task').inputSchema.properties.status?.enum).toEqual(['needsAction', 'completed']);
   });
 
+  it('gives each tool a short title of its own', () => {
+    const titles = TOOLS.map((t) => t.title);
+    for (const title of titles) expect(title).toMatch(/^[A-Z][A-Za-z ]{3,30}$/);
+    expect(new Set(titles).size).toBe(TOOLS.length);
+  });
+
   it('annotates each tool', () => {
     const hints = (name: string) => {
       const a = tool(name).annotations;
