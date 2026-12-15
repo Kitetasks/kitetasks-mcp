@@ -4,6 +4,7 @@
 [![mcptry](https://mcptry.com/badge/com.kitetasks/google-tasks-calendar)](https://mcptry.com/servers/com.kitetasks/google-tasks-calendar)
 [![Kitetasks/kitetasks-mcp MCP server](https://glama.ai/mcp/servers/Kitetasks/kitetasks-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Kitetasks/kitetasks-mcp)
 [![AllMCPs Verified](https://allmcps.com/api/badge/kitetasks-for-google-tasks)](https://allmcps.com/mcp/kitetasks-for-google-tasks?verify=9385a040-3882-4489-88bc-1baaf46e1798)
+[![Listed in Awesome MCP Servers](https://sagargupta.online/awesome-mcp-servers/badge.svg)](https://github.com/Sagargupta16/awesome-mcp-servers)
 
 The remote [MCP](https://modelcontextprotocol.io) server behind
 [KiteTasks](https://kitetasks.com): it lets AI apps plan your day from Google Calendar
