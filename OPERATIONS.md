@@ -130,6 +130,17 @@ manifests (the package test keeps them equal). The catalog's keywords and domain
 when Grok suggests the plugin; they must stay brand-scoped (`kitetasks …`), never generic
 words like "tasks".
 
+### Gemini CLI extension
+
+`gemini-extension.json` at the repo root makes this repo a Gemini CLI extension. It only
+connects the hosted server; Gemini CLI signs in through dynamic client registration, like
+Grok Build. The [extension gallery](https://geminicli.com/extensions) takes no
+submissions: its daily crawler finds public repos with that manifest at the root (through
+GitHub code search) and the `gemini-cli-extension` topic, and lists them once a release
+is tagged. Keep the manifest's `version` equal to the release tag and to `plugin/plugin.json`
+(the package test checks the latter). Gemini CLI checks for updates against the Latest
+GitHub release. Check the manifest with `npx @google/gemini-cli extensions validate .`.
+
 ### Claude directory
 
 Anthropic's directory takes two submissions at

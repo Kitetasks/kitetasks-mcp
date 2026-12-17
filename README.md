@@ -20,6 +20,14 @@ that supports remote servers with OAuth: Claude, ChatGPT, Cursor, VS Code and ot
 app opens a Google sign-in; allow Google Tasks, and Google Calendar if you want day plans
 that fit around your meetings.
 
+In Gemini CLI, this repo is an extension:
+
+```sh
+gemini extensions install https://github.com/Kitetasks/kitetasks-mcp
+```
+
+Then run `/mcp auth kitetasks` inside Gemini CLI to sign in.
+
 Step-by-step setup for Claude, ChatGPT, Claude Code and Codex is on
 [kitetasks.com/mcp](https://kitetasks.com/mcp).
 

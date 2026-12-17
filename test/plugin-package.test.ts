@@ -211,3 +211,19 @@ describe('Claude plugin', () => {
     }
   });
 });
+
+// Gemini CLI installs this whole repo as an extension from gemini-extension.json at the root
+// (geminicli.com/extensions lists it from there). Its version tracks the release tag.
+describe('Gemini CLI extension', () => {
+  const gemini = JSON.parse(readFileSync(join(ROOT, '../gemini-extension.json'), 'utf8')) as Record<string, any>;
+
+  it('matches plugin.json on name and version', () => {
+    expect(gemini.name).toBe(manifest.name);
+    expect(gemini.version).toBe(manifest.version);
+  });
+
+  it('connects the same hosted server, in the non-deprecated http form', () => {
+    expect(Object.keys(gemini.mcpServers)).toEqual(['kitetasks']);
+    expect(gemini.mcpServers.kitetasks).toEqual({ type: 'http', url: json('mcp.json').mcpServers.kitetasks.url });
+  });
+});

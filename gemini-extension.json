@@ -1,0 +1,11 @@
+{
+  "name": "kitetasks",
+  "version": "1.1.0",
+  "description": "Plan your day from your Google Calendar and Google Tasks, and capture, find and organize tasks, through the free hosted KiteTasks MCP server. Sign in with Google; no API key or Google Cloud project needed.",
+  "mcpServers": {
+    "kitetasks": {
+      "type": "http",
+      "url": "https://mcp.kitetasks.com/mcp"
+    }
+  }
+}
