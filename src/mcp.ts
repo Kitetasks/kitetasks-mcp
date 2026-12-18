@@ -2,6 +2,7 @@
 import { Server } from '@modelcontextprotocol/server';
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import { getMcpAuthContext } from 'agents/mcp/server';
+import { type Budget, countingFetch } from './budget';
 import type { GrantProps } from './env';
 import { CalendarClient } from './google/calendar-client';
 import { TasksClient } from './google/tasks-client';
@@ -37,6 +38,9 @@ const HANDLERS = new Map<string, (args: Args, ctx: ToolContext) => Promise<strin
   ['rename_task_list', renameTaskList],
 ]);
 
+/** The one tool that sends Google nothing, so it runs whatever the budget says. */
+const ASKS_GOOGLE_NOTHING = 'list_accounts';
+
 const errorResult = (text: string): CallToolResult => ({ content: [{ type: 'text', text }], isError: true });
 
 /** Runs one tool. Never throws: a failure is a result the model can read and act on. */
@@ -47,6 +51,8 @@ export async function callTool(name: string, args: Args | undefined, ctx: ToolCo
   try {
     // Before the handler reads anything: see validate.ts for why.
     validateArguments(tool, args);
+    const refusal = name === ASKS_GOOGLE_NOTHING ? undefined : await ctx.refusal();
+    if (refusal !== undefined) return errorResult(refusal);
     return { content: [{ type: 'text', text: await handler(args ?? {}, ctx) }] };
   } catch (error) {
     return errorResult(describeError(error, ctx.email));
@@ -57,7 +63,8 @@ export async function callTool(name: string, args: Args | undefined, ctx: ToolCo
 // `annotations.title`.
 const LISTED_TOOLS = TOOLS.map((tool) => ({ ...tool, annotations: { title: tool.title, ...tool.annotations } }));
 
-export function createServer(): Server {
+/** `inBackground` keeps the Worker alive for work the answer does not wait for. */
+export function createServer(budget: Budget, inBackground: (work: Promise<void>) => void): Server {
   // The low-level Server, not McpServer: it publishes each inputSchema exactly as the
   // catalog wrote it, with its ["string", "null"] types, and leaves validation to us.
   const server = new Server({ name: 'kitetasks', version: '0.1.0' }, { capabilities: { tools: { listChanged: false } } });
@@ -70,13 +77,19 @@ export function createServer(): Server {
     if (!props?.googleAccessToken || !props.email) {
       return errorResult('KiteTasks is not connected to a Google account. Reconnect KiteTasks and try again.');
     }
-    return callTool(request.params.name, request.params.arguments, {
-      client: new TasksClient(props.googleAccessToken),
+    const { email } = props;
+    const google = countingFetch((input, init) => fetch(input, init));
+    // callTool never throws, so what a failed tool sent is counted too.
+    const result = await callTool(request.params.name, request.params.arguments, {
+      client: new TasksClient(props.googleAccessToken, google.fetchFn),
       calendar: new CalendarClient(props.googleAccessToken),
-      email: props.email,
-      displayName: props.name ?? props.email,
+      email,
+      displayName: props.name ?? email,
       now: () => new Date(),
+      refusal: () => budget.refusal(email, new Date()),
     });
+    inBackground(budget.spend(email, new Date(), google.calls()));
+    return result;
   });
 
   return server;

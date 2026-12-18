@@ -87,6 +87,23 @@ After changing the rule, run `pnpm waf:smoke` by hand. It sends a burst at the l
 `/authorize`, expects 429s, checks that `/mcp` and the OAuth metadata still answer, and
 waits for the block to lift. The IP it runs from is blocked for about 10 seconds.
 
+### Daily budget for Google Tasks requests
+
+Google's daily quota for the Tasks API is per Google Cloud project, so the KiteTasks apps
+share it with this server. `src/budget.ts` caps what AI apps can take of it: 8,000 requests
+a day for everyone together and 1,500 for one Google account (`TOTAL_CALLS_PER_DAY`,
+`ACCOUNT_CALLS_PER_DAY`). Days start at midnight Pacific time, as Google's quota does.
+Calendar requests have their own quota and aren't counted.
+
+A tool over a limit answers with an error that says when the limit resets, and sends Google
+nothing. The check comes before a tool starts, so the one that reaches a limit finishes and
+the count can end slightly over. If the counts can't be read, tools run uncounted.
+
+The counts live in one Durable Object, `TasksUsage` (`src/usage-store.ts`), under a SHA-256
+of each address; the first tool call of a new day deletes the days before. KV can't hold them: its free
+plan allows 1,000 writes a day, and sign-ins need those. Each refusal logs
+`Tasks budget refused a tool` with the limit and both counts.
+
 ## Marketplace listings
 
 Listing the server in Grok Bot's marketplace (x.ai's submission form) accepts Cursor's

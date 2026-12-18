@@ -1,11 +1,21 @@
 import { createMcpHandler } from 'agents/mcp/server';
 import { describe, expect, it, vi } from 'vitest';
+import { type Budget, makeBudget } from '../src/budget';
 import { createServer } from '../src/mcp';
-import { googleMock, routes } from './google-mock';
+import { googleError, googleMock, routes } from './google-mock';
+
+const unlimited: Budget = { refusal: async () => undefined, spend: async () => {} };
 
 /** Drives the real stateless handler the way the Worker does, with the grant's props on ctx. */
-async function rpc(method: string, params: unknown, props: Record<string, unknown>, headers: Record<string, string> = {}) {
-  const handler = createMcpHandler(createServer);
+async function rpc(
+  method: string,
+  params: unknown,
+  props: Record<string, unknown>,
+  headers: Record<string, string> = {},
+  budget: Budget = unlimited,
+) {
+  const background: Promise<unknown>[] = [];
+  const handler = createMcpHandler(() => createServer(budget, (work) => background.push(work)));
   const ctx = { props, waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext;
   const response = await handler(
     new Request('http://localhost:8788/mcp', {
@@ -22,6 +32,7 @@ async function rpc(method: string, params: unknown, props: Record<string, unknow
     ctx,
   );
   const text = await response.text();
+  await Promise.all(background);
   const data = text.split('\n').find((line) => line.startsWith('data: '));
   return { status: response.status, message: JSON.parse(data ? data.slice('data: '.length) : text) };
 }
@@ -112,5 +123,48 @@ describe('the MCP endpoint, as a client that still sends initialize', () => {
       'KiteTasks is not connected to a Google account. Reconnect KiteTasks and try again.',
     );
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('counts the Tasks requests a call made, and not the Calendar ones', async () => {
+    const mock = googleMock(
+      routes({
+        'GET /calendar/v3/users/me/calendarList': () => ({ body: { items: [] } }),
+        'GET /users/@me/lists': () => ({ body: { items: [{ id: 'L1', title: 'Work' }] } }),
+        'GET /lists/L1/tasks': () => ({ body: { items: [] } }),
+      }),
+    );
+    vi.stubGlobal('fetch', mock.fetchFn);
+    const spent: [string, number][] = [];
+    const budget: Budget = { ...unlimited, spend: async (email, _now, calls) => void spent.push([email, calls]) };
+    await rpc('tools/call', { name: 'plan_day', arguments: { date: '2026-01-05' } }, PROPS, LEGACY, budget);
+    expect(mock.requests).toHaveLength(3);
+    expect(spent).toEqual([['me@example.com', 2]]);
+  });
+
+  it('counts the requests of a call that failed', async () => {
+    vi.stubGlobal('fetch', googleMock(() => googleError(500, 'Backend Error', 'backendError')).fetchFn);
+    const spent: number[] = [];
+    const budget: Budget = { ...unlimited, spend: async (_email, _now, calls) => void spent.push(calls) };
+    const { message } = await rpc('tools/call', { name: 'list_task_lists', arguments: {} }, PROPS, LEGACY, budget);
+    expect(message.result.isError).toBe(true);
+    expect(spent).toEqual([1]);
+  });
+
+  it('refuses the call after the one that used the last of the budget', async () => {
+    const mock = googleMock(routes({ 'GET /users/@me/lists': () => ({ body: { items: [] } }) }));
+    vi.stubGlobal('fetch', mock.fetchFn);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    let used = 1499;
+    const budget = makeBudget(() => ({
+      used: async () => ({ account: used, total: used }),
+      add: async (_day, _account, calls) => void (used += calls),
+    }));
+    const call = () => rpc('tools/call', { name: 'list_task_lists', arguments: {} }, PROPS, LEGACY, budget);
+    expect((await call()).message.result.isError).toBeUndefined();
+    const { status, message } = await call();
+    expect(status).toBe(200);
+    expect(message.result.isError).toBe(true);
+    expect(message.result.content[0].text).toContain('daily limit of 1500');
+    expect(mock.requests).toHaveLength(1);
   });
 });

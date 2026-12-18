@@ -45,6 +45,26 @@ describe('callTool', () => {
     expect(requests).toHaveLength(0);
   });
 
+  it('refuses a tool over the daily budget before it asks Google anything', async () => {
+    const { ctx, requests } = setup();
+    for (const [name, args] of [
+      ['list_task_lists', {}],
+      ['create_tasks', { tasks: [{ title: 'A' }] }],
+      ['plan_day', {}],
+    ] as const) {
+      const result = await callTool(name, args, { ...ctx, refusal: async () => 'Over the limit.' });
+      expect(result.isError).toBe(true);
+      expect(textOf(result)).toBe('Over the limit.');
+    }
+    expect(requests).toHaveLength(0);
+  });
+
+  it('answers list_accounts over the daily budget, as it asks Google nothing', async () => {
+    const { ctx } = setup();
+    const result = await callTool('list_accounts', {}, { ...ctx, refusal: async () => 'Over the limit.' });
+    expect(result.isError).toBeUndefined();
+  });
+
   it('turns a 401 from Google into a request to reconnect, without retrying', async () => {
     const { ctx, requests } = setup({ 'GET /users/@me/lists': () => googleError(401, 'Invalid Credentials', 'authError') });
     const result = await callTool('list_task_lists', {}, ctx);

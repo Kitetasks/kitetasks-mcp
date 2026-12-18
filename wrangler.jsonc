@@ -17,6 +17,11 @@
       "id": "07d8540dda464fe691cc7cedb186671f"
     }
   ],
+  // Today's count of Google Tasks requests, for the daily budget (src/budget.ts).
+  "durable_objects": {
+    "bindings": [{ "name": "TASKS_USAGE", "class_name": "TasksUsage" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TasksUsage"] }],
   "vars": {
     // The URL MCP clients connect to. Every token is bound to it.
     // In dev, .dev.vars overrides it with http://localhost:8788/mcp.

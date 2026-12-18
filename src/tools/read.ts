@@ -13,6 +13,8 @@ export interface ToolContext {
   displayName: string;
   /** Injected, so tests can fix the time. */
   now: () => Date;
+  /** Why no tool that asks Google may run now (src/budget.ts), or undefined when one may. */
+  refusal: () => Promise<string | undefined>;
 }
 
 /** One Google account per grant: `account`, when given, must be the signed-in email. */

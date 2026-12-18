@@ -1,20 +1,27 @@
 // The Worker. To an MCP client it is an OAuth 2.1 server; to Google it is an OAuth client.
 import { OAuthProvider } from '@cloudflare/workers-oauth-provider';
 import { createMcpHandler } from 'agents/mcp/server';
-import { env } from 'cloudflare:workers';
+import { env, waitUntil } from 'cloudflare:workers';
 import { googleHandler } from './auth/google-handler';
 import { makeTokenExchangeCallback } from './auth/refresh';
+import { makeBudget } from './budget';
 import type { AppEnv } from './env';
 import { mcpHostOptions } from './hosts';
 import { createServer } from './mcp';
 
 const THIRTY_DAYS = 30 * 24 * 60 * 60;
 
-// The provider and handler are built once at module scope, so the variable is read from the module-level env.
-const resourceUrl = (env as unknown as AppEnv).MCP_RESOURCE_URL;
+export { TasksUsage } from './usage-store';
+
+// The provider and handler are built once at module scope, so bindings are read from the module-level env.
+const moduleEnv = env as unknown as AppEnv;
+const resourceUrl = moduleEnv.MCP_RESOURCE_URL;
+
+// One object for everyone, so the total is one number.
+const budget = makeBudget(() => moduleEnv.TASKS_USAGE.getByName('google-tasks'));
 
 // Stateless: a fresh server per request, and the grant's props read from that request.
-const mcpHandler = createMcpHandler(createServer, mcpHostOptions(resourceUrl));
+const mcpHandler = createMcpHandler(() => createServer(budget, waitUntil), mcpHostOptions(resourceUrl));
 
 export default new OAuthProvider<AppEnv>({
   apiRoute: '/mcp',

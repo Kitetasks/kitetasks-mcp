@@ -14,6 +14,7 @@ export function makeContext(fetchFn: FetchFn, overrides: Partial<ToolContext> = 
     email: 'me@example.com',
     displayName: 'Me',
     now: () => new Date(NOW),
+    refusal: async () => undefined,
     ...overrides,
   };
 }

@@ -1,4 +1,5 @@
 import type { OAuthHelpers } from '@cloudflare/workers-oauth-provider';
+import type { TasksUsage } from './usage-store';
 
 /** `fetch`'s type, for the functions that take it as a parameter so tests can replace it. */
 export type FetchFn = typeof fetch;
@@ -6,6 +7,8 @@ export type FetchFn = typeof fetch;
 /** The Worker's bindings, variables and secrets. */
 export interface AppEnv {
   OAUTH_KV: KVNamespace;
+  /** Today's count of Google Tasks requests (src/usage-store.ts). */
+  TASKS_USAGE: DurableObjectNamespace<TasksUsage>;
   /** Injected by OAuthProvider into the default handler's env. */
   OAUTH_PROVIDER: OAuthHelpers;
   MCP_RESOURCE_URL: string;
